@@ -1,0 +1,12 @@
+node_modules/
+**/node_modules/
+frontend/dist/
+.env
+backend/.env
+backend/*.sqlite*
+backend/uploads/products/
+rajput-decora.html
+plants_catalog/
+plants_catalog.zip
+6-pic/
+.DS_Store
