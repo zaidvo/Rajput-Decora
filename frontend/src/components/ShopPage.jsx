@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { productImg, productImages, productPos, rs } from '../api.js';
+import Footer from './Footer.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -9,6 +10,7 @@ export default function ShopPage({
   settings,
   categories,
   products,
+  paymentMethods = [],
   catSlug,
   productId,
   cartCount,
@@ -29,6 +31,7 @@ export default function ShopPage({
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [imgIndex, setImgIndex] = useState(0);
   const [prevImgIndex, setPrevImgIndex] = useState(0);
+  const [reelIndex, setReelIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [showUp, setShowUp] = useState(false);
 
@@ -45,6 +48,37 @@ export default function ShopPage({
   const product = productId ? products.find((p) => p.id === productId) : null;
   const gallery = useMemo(() => (product ? productImages(product, categories) : []), [product, categories]);
 
+  // Build cinematic multi-image hero reel for category pages (cover + distinct product/subcat shots)
+  const reelFrames = useMemo(() => {
+    if (!category || product) return [];
+    const seen = new Set();
+    const list = [];
+    const add = (src) => {
+      if (src && !seen.has(src)) {
+        seen.add(src);
+        list.push(src);
+      }
+    };
+    add(category.img || parentCategory?.img || '');
+    const subSlugs = new Set([catSlug, ...subcategories.map((s) => s.slug)]);
+    for (const s of subcategories) {
+      if (list.length >= 6) break;
+      add(s.img);
+    }
+    for (const p of products) {
+      if (list.length >= 6) break;
+      if (!subSlugs.has(p.cat)) continue;
+      if (p.img) add(p.img);
+      if (Array.isArray(p.images)) {
+        for (const im of p.images) {
+          if (list.length >= 6) break;
+          add(im);
+        }
+      }
+    }
+    return list;
+  }, [category, parentCategory, product, catSlug, subcategories, products]);
+
   useEffect(() => {
     setSearch('');
     setSort('0');
@@ -52,8 +86,19 @@ export default function ShopPage({
     setSelectedVariantIdx(0);
     setImgIndex(0);
     setPrevImgIndex(0);
+    setReelIndex(0);
     if (pageRef.current) pageRef.current.scrollTo({ top: 0, behavior: 'instant' });
   }, [catSlug, productId]);
+
+  // Auto-advance cinematic hero reel like an ambient video
+  useEffect(() => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || product || reelFrames.length <= 1) return;
+    const timer = setInterval(() => {
+      setReelIndex((prev) => (prev + 1) % reelFrames.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [product, reelFrames.length, catSlug]);
 
   // Slide-over animation when switching product image (2nd image slides up over 1st)
   useEffect(() => {
@@ -99,16 +144,11 @@ export default function ShopPage({
         }
       } else {
         const shot = el.querySelector('.shot');
-        const shotImg = el.querySelector('.shot img');
-        if (shot && shotImg) {
+        if (shot) {
           fx.push(
             gsap
               .timeline()
-              .fromTo(shot, { clipPath: 'inset(45% 0 45% 0)' }, { clipPath: 'inset(0% 0 0% 0)', duration: 1.3, ease: 'power4.inOut' })
-              .add(
-                gsap.fromTo(shotImg, { scale: 1.05, xPercent: -2 }, { scale: 1.2, xPercent: 2, duration: 9, ease: 'sine.inOut', repeat: -1, yoyo: true }),
-                0
-              )
+              .fromTo(shot, { clipPath: 'inset(45% 0 45% 0)' }, { clipPath: 'inset(0% 0 0% 0)', duration: 1.2, ease: 'power4.inOut' })
           );
         }
       }
@@ -255,7 +295,7 @@ export default function ShopPage({
       <article ref={pageRef} className="page" data-lenis-prevent="">
         <header ref={hdRef} className="hd">
           <a className="mark" href="#top">
-            <span className="rj">{settings.site_title_top || 'Rajput'}</span>
+            <span className="rj">{settings.site_title_top || 'Rajpoot'}</span>
             <span className="dc">{settings.site_title_bottom || 'Decora'}</span>
           </a>
           <div className="links" onMouseLeave={resetInk}>
@@ -449,11 +489,39 @@ export default function ShopPage({
         ) : (
           <>
             <div className="shot">
-              {heroImg && <img src={heroImg} alt={category.name} />}
+              {heroImg && /\.(mp4|webm)$/i.test(heroImg) ? (
+                <video className="shot-video" src={heroImg} autoPlay muted loop playsInline />
+              ) : (
+                reelFrames.map((src, i) => (
+                  <img
+                    key={src}
+                    src={src}
+                    alt={i === 0 ? category.name : `${category.name} showcase ${i + 1}`}
+                    className={`reel-frame pan-${i % 4} ${i === reelIndex ? 'active' : ''}`}
+                  />
+                ))
+              )}
               <div>
                 <h2>{category.name}</h2>
                 <p>{category.desc}</p>
               </div>
+              {reelFrames.length > 1 && (
+                <div className="reel-bars" role="tablist" aria-label="Category gallery reel">
+                  {reelFrames.map((_, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      role="tab"
+                      aria-selected={i === reelIndex}
+                      aria-label={`Showcase frame ${i + 1}`}
+                      className={i === reelIndex ? 'active' : ''}
+                      onClick={() => setReelIndex(i)}
+                    >
+                      <span />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {parentCategory && (
@@ -535,11 +603,7 @@ export default function ShopPage({
           </>
         )}
 
-        <footer className="foot">
-          {settings.footer_text || 'Rajput Decora'}
-          {settings.contact_email ? ` · ${settings.contact_email}` : ''}
-          {settings.contact_phone ? ` · ${settings.contact_phone}` : ''}
-        </footer>
+        <Footer settings={settings} categories={categories} paymentMethods={paymentMethods} />
       </article>
 
       <button

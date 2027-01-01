@@ -237,7 +237,7 @@ export default function App() {
           ☰
         </button>
         <a className="logo" href="#top" onClick={() => setNavOpen(false)}>
-          <span className="rj">{settings.site_title_top || 'Rajput'}</span>
+          <span className="rj">{settings.site_title_top || 'Rajpoot'}</span>
           <span className="dc">{settings.site_title_bottom || 'Decora'}</span>
         </a>
         <a href={settings.contact_email ? `mailto:${settings.contact_email}` : '#top'}>Contact</a>
@@ -315,6 +315,7 @@ export default function App() {
           settings={settings}
           categories={categories}
           products={products}
+          paymentMethods={paymentMethods}
           catSlug={route.cat}
           productId={route.id}
           cartCount={cartCount}
@@ -352,7 +353,7 @@ export default function App() {
 
       {showIntro && (
         <div className="intro" aria-hidden="true">
-          <span className="rj">{settings.site_title_top || 'Rajput'}</span>
+          <span className="rj">{settings.site_title_top || 'Rajpoot'}</span>
           <span className="dc">{settings.site_title_bottom || 'Decora'}</span>
         </div>
       )}

@@ -71,10 +71,27 @@ nav ul .sub-list a:hover{color:var(--gold)}
 /* Inner shop pages — Dark Espresso & Burgundy */
 .page{position:fixed;inset:0;z-index:20;overflow-y:auto;background:var(--espresso);color:var(--ivory);scroll-behavior:smooth}
 .page[hidden]{display:none}
-.shot{position:relative;color:var(--ivory);height:64svh;min-height:400px;overflow:hidden;display:flex;align-items:flex-end;padding:0 6vw 9vh}
-.shot>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,#18100ce6)}
-.shot>div{position:relative;z-index:1;text-shadow:0 2px 14px #000}
+.shot{position:relative;color:var(--ivory);height:clamp(420px,66svh,640px);width:100%;overflow:hidden;display:flex;align-items:flex-end;padding:0 6vw 8vh;background:var(--espresso)}
+.shot>img,.shot-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.shot .reel-frame{opacity:0;transform:scale(1.06);transition:opacity 1.3s ease-in-out;will-change:opacity,transform}
+.shot .reel-frame.active{opacity:1;z-index:0}
+.shot .reel-frame.active.pan-0{animation:reelPan0 9s ease-in-out infinite alternate}
+.shot .reel-frame.active.pan-1{animation:reelPan1 9s ease-in-out infinite alternate}
+.shot .reel-frame.active.pan-2{animation:reelPan2 9s ease-in-out infinite alternate}
+.shot .reel-frame.active.pan-3{animation:reelPan3 9s ease-in-out infinite alternate}
+@keyframes reelPan0{from{transform:scale(1.03) translate3d(-1.5%,0,0)}to{transform:scale(1.14) translate3d(1.5%,-1%,0)}}
+@keyframes reelPan1{from{transform:scale(1.12) translate3d(1.5%,0,0)}to{transform:scale(1.03) translate3d(-1.5%,1%,0)}}
+@keyframes reelPan2{from{transform:scale(1.04) translate3d(0,1.5%,0)}to{transform:scale(1.15) translate3d(-1%,-1.5%,0)}}
+@keyframes reelPan3{from{transform:scale(1.13) translate3d(-1%,-1%,0)}to{transform:scale(1.04) translate3d(1.5%,1%,0)}}
+.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#18100c33 0%,#18100c22 40%,#18100ce6 100%);z-index:1;pointer-events:none}
+.shot>div{position:relative;z-index:2;text-shadow:0 2px 14px #000}
+.reel-bars{position:absolute;right:5vw;bottom:3.2vh;z-index:3;display:flex;gap:8px;align-items:center}
+.reel-bars button{width:34px;height:4px;padding:8px 0;background:none;border:0;cursor:pointer;display:flex;align-items:center}
+.reel-bars button span{display:block;width:100%;height:3px;border-radius:3px;background:#f7f1e844;overflow:hidden;position:relative}
+.reel-bars button.active span{background:#f7f1e855}
+.reel-bars button.active span::after{content:"";position:absolute;inset:0;background:var(--gold);transform-origin:left;animation:reelFill 4.5s linear forwards}
+@keyframes reelFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.shot .reel-frame.active,.reel-bars button.active span::after{animation:none}}
 
 .hd{position:sticky;top:0;z-index:5;display:flex;gap:2vw;align-items:center;padding:.85rem 4vw;background:#18100cf2;backdrop-filter:blur(10px);border-bottom:1px solid var(--brown-border);transition:translate .45s}
 .hd.off{translate:0 -100%}
@@ -143,7 +160,20 @@ nav ul .sub-list a:hover{color:var(--gold)}
 .product .cta.solid:hover{background:var(--burgundy-hover);color:var(--ivory)}
 .related h3{font:500 2.1rem var(--font-display);color:var(--gold);padding:2vh 4vw 0}
 
-.foot{background:var(--burgundy-deep);color:var(--ivory);text-align:center;padding:5vh 4vw 8vh;border-top:2px solid var(--burgundy)}
+/* Luxury Multi-Column Footer */
+.foot{background:linear-gradient(180deg,var(--brown) 0%,var(--espresso) 100%);color:var(--ivory);border-top:2px solid var(--burgundy);padding:4.5rem 6vw 2.2rem}
+.foot-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr 1.2fr;gap:3rem;text-align:left}
+@media(max-width:800px){.foot-grid{grid-template-columns:1fr;gap:2.2rem}}
+.foot-logo{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1;font-size:1.8rem;margin-bottom:.9rem}
+.foot-tag{color:var(--muted);max-width:34ch;font-size:.95rem;line-height:1.65}
+.foot-col h4{font:500 1.15rem var(--font-display);color:var(--gold);margin-bottom:.9rem;letter-spacing:.02em}
+.foot-col ul{display:block;position:static;background:none;box-shadow:none;border:0;padding:0;min-width:0;list-style:none}
+.foot-col li{margin:.45rem 0;color:var(--muted);font-size:.94rem}
+.foot-col a{color:var(--muted);transition:color .2s}
+.foot-col a:hover{color:var(--gold)}
+.foot-pays{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}
+.foot-pays span{font-size:.78rem;padding:.24rem .68rem;border-radius:20px;background:var(--burgundy-deep);color:var(--gold);border:1px solid var(--burgundy)}
+.foot-bottom{max-width:1200px;margin:2.8rem auto 0;padding-top:1.3rem;border-top:1px solid var(--brown-border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem;font-size:.86rem;color:var(--muted)}
 
 /* Floating bag, intro, dots, progress, back-to-top */
 .bag{display:grid;place-items:center;position:fixed;right:4vw;bottom:1.2rem;z-index:25;width:52px;height:52px;padding:0;border-radius:50%;background:var(--burgundy);color:var(--ivory);border:1.5px solid var(--gold);box-shadow:0 6px 22px #0008;transition:scale .25s;cursor:pointer}

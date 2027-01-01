@@ -115,16 +115,20 @@ db.exec(`
 
 // Seed initial settings if missing (no hardcoded contact info in UI; all editable in Admin)
 const defaultSettings = [
-  ['site_title_top', 'Rajput'],
+  ['site_title_top', 'Rajpoot'],
   ['site_title_bottom', 'Decora'],
   ['announcement', 'New season: discover the Living Edit'],
-  ['contact_email', 'hello@rajputdecora.com'],
+  ['contact_email', 'hello@rajpootdecora.com'],
   ['contact_phone', ''],
-  ['footer_text', 'Rajput Decora · Decoration for considered homes'],
+  ['footer_text', 'Rajpoot Decora · Decoration for considered homes'],
 ];
 const insertSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
 db.transaction(() => {
   for (const [k, v] of defaultSettings) insertSetting.run(k, v);
+  // Migrate spelling from Rajput -> Rajpoot for existing databases
+  db.prepare("UPDATE settings SET value = 'Rajpoot' WHERE key = 'site_title_top' AND value = 'Rajput'").run();
+  db.prepare("UPDATE settings SET value = REPLACE(value, 'Rajput', 'Rajpoot') WHERE key = 'footer_text' AND value LIKE '%Rajput%'").run();
+  db.prepare("UPDATE settings SET value = 'hello@rajpootdecora.com' WHERE key = 'contact_email' AND value = 'hello@rajputdecora.com'").run();
 })();
 
 // Migrate/seed landing slides from existing top-level categories if slides table is empty
